@@ -16,12 +16,6 @@ npx skills@latest add mellosilvapedro-eng/skills
 
 Works with Claude Code, Cursor, Codex, Copilot, Windsurf, Gemini, and any agent the [skills.sh](https://skills.sh) CLI supports. Skills install into your agent's skills directory (e.g. `.claude/skills/`).
 
-Install a single skill instead of all of them:
-
-```bash
-npx skills@latest add mellosilvapedro-eng/skills/design-taste
-```
-
 ## Why use it
 
 Agents have no taste by default. They reach for a solid border where a semi-transparent gradient ring would feel intentional, an `ease-in` on an entrance that should be `ease-out`, a flat grey card where a layered shadow plus a hairline inset ring would let it float. Each small miss compounds until the interface is just… fine.
