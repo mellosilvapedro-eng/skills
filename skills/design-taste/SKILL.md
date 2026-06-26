@@ -243,6 +243,19 @@ What **never** animates: layout shifts, text content changes, error messages. Th
 }
 ```
 
+### The judgment behind the motion
+
+Before *how*, decide *whether* — and that is a taste call, not a technical one:
+
+- **Frequency governs everything.** The more often a thing is seen, the shorter and subtler it must be — and past a point, it shouldn't move at all. A command palette opened a hundred times a day has no open animation; a once-in-a-lifetime onboarding moment can afford delight. Speed where it's repeated; delight where it's rare.
+- **Every animation needs a reason.** Orient, give feedback, show a relationship, or prevent a jarring jump. "It looks cool" is not a reason for something seen often.
+- **Perceived performance is real performance.** A faster spinner makes a load *feel* faster though nothing changed; `ease-out` feels quicker than `ease-in` at the same duration because the user sees movement immediately. Optimise the feeling.
+- **Asymmetric timing.** Slow where the user is deciding, fast where the system is responding — a hold-to-confirm fills deliberately, but releases instantly.
+- **Match the motion to the mood.** A playful product can be bouncier; a dashboard should be crisp and fast. The easing, the duration, and the visual design should feel like one cohesive personality — when they're in harmony, the whole thing feels considered.
+- **Unseen details compound.** Most of this no one consciously notices. That is the point: the aggregate of invisible correctness is what makes an interface feel right without anyone being able to say why. Beauty is leverage — people choose tools by the whole experience, not the feature list.
+
+For the full mechanics — the should-it-animate framework, easing-by-type, durations, springs, the named-pattern vocabulary — see the **css-animations-hover** skill.
+
 ---
 
 ## The approach
@@ -294,3 +307,9 @@ The direction is always the same: clarity. Less. The thing that was always there
 /* duration  */ micro 150–200ms · enter 360ms · mount 500ms · fill 900ms · stagger 80–120ms
 /* status    */ error #ff6b6b/#d83a3f · success #6bcb77/#2f9e5b · warning #ffd93d/#b07d00 · avatar lch(55 60 50)
 ```
+
+---
+
+## Lineage & credits
+
+This taste sits in the lineage of Linear, Raycast, Arc, and Vercel, and the tokens are pulled from real work — SpecNote, Paste, and pedromello.cc. The motion judgment builds on Emil Kowalski's design-engineering writing — [animations.dev](https://animations.dev/) — which is also where the strong easing curves come from.

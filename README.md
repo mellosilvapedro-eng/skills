@@ -26,7 +26,11 @@ These skills are the shortcut: the exact tokens, easings, and idioms behind real
 
 - **[design-taste](./skills/design-taste/SKILL.md)** — the main skill. A trained design sense: colour, type, spacing, the gradient-border signature, named shadow levels, buttons, and motion — dual light + dark.
 - **[lp-builder](./skills/lp-builder/SKILL.md)** — build high-converting landing pages from archetypes (Product / Editorial / Commerce) — type, colour, imagery, motion, hover, copy, and structure. Pairs with `design-taste`.
-- **[css-animations-hover](./skills/css-animations-hover/SKILL.md)** — a practical reference for CSS animations, transitions, transforms, and hover effects, with copy-ready code.
+- **[css-animations-hover](./skills/css-animations-hover/SKILL.md)** — a practical reference for CSS motion: a decision framework (should it animate? which easing? how fast?), keyframes, transitions, springs, performance, copy-ready code, and a full [animation vocabulary](./skills/css-animations-hover/VOCABULARY.md).
+
+## Credits
+
+The motion principles and animation vocabulary build on Emil Kowalski's design-engineering work — [animations.dev](https://animations.dev/). The terms themselves are the shared language of the field; the rest is my own taste, extracted from my work.
 
 ## License
 

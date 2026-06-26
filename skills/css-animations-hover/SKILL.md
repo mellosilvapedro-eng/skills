@@ -1,15 +1,20 @@
 ---
 name: css-animations-hover
-description: A complete, practical reference for CSS animations, transitions, transforms, and hover effects — keyframes, the animation/transition properties, staggering, cubic-bezier easing, will-change, and animated pseudo-element layers. Use when writing CSS motion or hover states by hand, debugging janky animation, or teaching how a transition works. Pairs with the design-taste skill for which easings and durations to choose.
+description: A complete, practical reference for CSS animations, transitions, transforms, and hover effects — a decision framework (should it animate? which easing? how fast?), keyframes, transitions, staggering, cubic-bezier easing, springs, will-change, performance, and a full animation vocabulary. Use when writing CSS motion by hand, deciding whether/how something should animate, debugging janky animation, or teaching how a transition works. Pairs with the design-taste skill for taste-level judgment.
 ---
 
 # css-animations-hover
 
-A from-scratch reference for motion in pure CSS — every concept paired with real, copy-ready code. This skill covers the *mechanics*. For the taste decisions — which easing for an entrance, how long is too long, when motion should confirm vs perform — defer to the **design-taste** skill. The easing curves used throughout (`cubic-bezier(0.22, 1, 0.36, 1)` for entrances, `cubic-bezier(0.34, 1.56, 0.64, 1)` for spring) come from there.
+A from-scratch reference for motion in pure CSS — every concept paired with real, copy-ready code. This skill covers the *mechanics and the decision framework*. For taste-level judgment — when motion should confirm vs perform, matching motion to a component's mood — defer to the **design-taste** skill. The easing curves used throughout (`cubic-bezier(0.22, 1, 0.36, 1)` for entrances, `cubic-bezier(0.34, 1.56, 0.64, 1)` for spring) come from there.
 
 All colour examples use neutral tokens (`--accent`, `--ink`, `rgba(0,0,0,…)` shadows) so they drop into any palette.
 
+**See also [VOCABULARY.md](./VOCABULARY.md)** — a glossary of named animation patterns (stagger, origin-aware, crossfade, spring, rubber-banding…) for describing precisely what you want.
+
+> The decision framework and several principles below build on Emil Kowalski's design-engineering work — [animations.dev](https://animations.dev/).
+
 ## Table of contents
+0. Before you animate — the decision framework
 1. What is a CSS animation?
 2. `@keyframes` — defining motion
 3. The `animation` property — applying motion
@@ -22,6 +27,83 @@ All colour examples use neutral tokens (`--accent`, `--ink`, `rgba(0,0,0,…)` s
 10. `::before` / `::after` — animated layers
 11. A complete worked example
 12. Cheat sheet
+13. Review checklist
+
+---
+
+## 0. Before you animate — the decision framework
+
+The hardest part of animation isn't the CSS — it's deciding whether to animate at all, and with what. Answer these four questions, in order, before writing any motion code.
+
+### 1 · Should this animate at all?
+
+Frequency decides. The more often a user sees it, the less it should move.
+
+| Frequency | Decision |
+|---|---|
+| 100+ times/day (keyboard shortcuts, command palette) | **No animation. Ever.** |
+| Tens of times/day (hover, list navigation) | Remove or drastically reduce |
+| Occasional (modals, drawers, toasts) | Standard animation |
+| Rare / first-time (onboarding, success, celebration) | Can add delight |
+
+**Never animate keyboard-initiated actions** — they repeat hundreds of times a day, and motion makes them feel slow and disconnected. (Raycast has no open/close animation. That is the correct call for something opened all day.)
+
+### 2 · What is the purpose?
+
+Every animation needs an answer to "why does this move?" Valid ones: **spatial consistency** (a toast enters and exits the same edge, so swipe-to-dismiss feels right), **state indication**, **explanation**, **feedback** (a button confirms it heard the press), **preventing a jarring change** (things appearing from nothing feel broken). If the only answer is "it looks cool" and it's seen often — don't.
+
+### 3 · What easing?
+
+```
+Entering or exiting?      → ease-out   (starts fast, feels responsive)
+Moving / morphing onscreen? → ease-in-out (natural accel/decel)
+Hover / colour change?    → ease
+Constant motion (marquee, spinner)? → linear
+Default                   → ease-out
+```
+
+Use **strong custom curves** — the built-in CSS easings are too weak to feel intentional:
+
+```css
+--ease-out:    cubic-bezier(0.22, 1, 0.36, 1);   /* or (0.23, 1, 0.32, 1) */
+--ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+--ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);   /* iOS-like drawer */
+```
+
+**Never `ease-in` on UI.** It delays the initial movement — the exact moment the user is watching most closely — so a 300ms `ease-in` dropdown *feels* slower than a 300ms `ease-out` one.
+
+### 4 · How fast?
+
+| Element | Duration |
+|---|---|
+| Button press feedback | 100–160ms |
+| Tooltips, small popovers | 125–200ms |
+| Dropdowns, selects | 150–250ms |
+| Modals, drawers | 200–500ms |
+| Marketing / explanatory | Can be longer |
+
+**Keep UI animations under 300ms.** Faster reads as more responsive — and perception is the point: a quicker spinner makes loading *feel* faster even when the load time is identical.
+
+### Springs vs transitions vs keyframes
+
+- **CSS transitions** can be interrupted and retargeted mid-flight — best for anything triggered rapidly (toasts, toggles). **Keyframes restart from zero** — avoid for dynamic UI.
+- **Springs** (physics: stiffness, damping, mass) feel alive and carry velocity when interrupted — best for drags, gestures, and "alive" elements like a Dynamic Island. Keep `bounce` subtle (0.1–0.3); avoid it in most professional UI.
+- **`transform` and `opacity` only.** They skip layout and paint and run on the GPU. Animating `width`/`height`/`top`/`left`/`margin` triggers layout every frame (jank).
+
+### Two rules worth memorising
+
+- **Never animate from `scale(0)`.** Nothing in the real world appears from nothing. Start at `scale(0.95)` + `opacity: 0`.
+- **Make popovers origin-aware.** A popover should scale from its trigger, not its center (`transform-origin: var(--radix-popover-content-transform-origin)`). Modals are the exception — they stay centered.
+
+The modern, JS-free way to animate entry:
+
+```css
+.toast {
+  opacity: 1; transform: translateY(0);
+  transition: opacity 400ms var(--ease-out), transform 400ms var(--ease-out);
+  @starting-style { opacity: 0; transform: translateY(100%); }
+}
+```
 
 ---
 
@@ -488,3 +570,25 @@ main { animation: fadeInUp 0.4s ease both; }
 | Overshoot/bounce feel | `cubic-bezier` | `cubic-bezier(0.34,1.56,0.64,1)` |
 | Animated decorative layer | `::before` / `::after` | `content:''; position:absolute;` |
 | Respect motion preference | `@media (prefers-reduced-motion)` | collapse durations |
+
+---
+
+## 13. Review checklist
+
+Run motion code past this before shipping. Each row is a common miss and its fix.
+
+| Smell | Fix |
+|---|---|
+| `transition: all` | Name the exact properties: `transition: transform 200ms ease-out` |
+| `scale(0)` entry | Start from `scale(0.95)` + `opacity: 0` — nothing appears from nothing |
+| `ease-in` on a UI element | Switch to `ease-out` or a strong custom curve |
+| `transform-origin: center` on a popover | Anchor it to the trigger (modals stay centered) |
+| Animation on a keyboard action | Remove it — these repeat all day |
+| Duration > 300ms on UI | Reduce to 150–250ms |
+| Hover animation with no media query | Gate it: `@media (hover: hover) and (pointer: fine)` |
+| Keyframes on a rapidly-triggered element | Use transitions — they interrupt and retarget |
+| Same enter and exit speed | Make exit snappier than enter (slow where the user decides, fast where the system responds) |
+| Everything appears at once | Add a 30–80ms stagger between items |
+| Crossfade looks like two objects | Add `filter: blur(2px)` during the transition to bridge the gap |
+
+Review animations the next day with fresh eyes, and play them at 2–5× slowed-down speed (DevTools → Animations) — timing flaws invisible at full speed jump out.
